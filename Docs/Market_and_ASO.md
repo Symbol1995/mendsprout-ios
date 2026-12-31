@@ -30,10 +30,10 @@ MendSprout helps you repair ordinary damaged clothing, track progress, and make 
 
 No account is required. Core repair guides work offline. For delicate, protective or unfamiliar fabrics, seek advice from a qualified repairer. MendSprout is a guide, not a professional repair service.
 
-MendSprout Pro is an optional automatically renewing subscription with an ad-free experience and extra creative suggestions. Prices and billing periods are displayed before purchase. Cancel or manage in your Apple Account settings. All basic repair tools remain free.
+Remove Ads is an optional one-time non-consumable purchase that removes all ads and makes extra ideas directly available. The localized price is displayed before purchase and purchases can be restored. All basic repair tools remain free.
 Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
-Only include Pro/ads marketing once paid products and ad settings are ready; do not imply services unavailable in the submitted binary.
+Only include Remove Ads/advertising marketing once paid products and ad settings are ready; do not imply services unavailable in the submitted binary.
 
 ## Localization drafts (metadata, not a claim that UI is fully localized)
 | Locale | App name / Title | Subtitle | Candidate keywords |
@@ -62,4 +62,4 @@ Use actual simulator renders, sample owned/created photos, no fake AI outputs, n
 
 ## Monetization
 Start with three low-friction ad formats: project-list banner separated from controls; interstitial only after successful completed project, minimum three completions and twenty minutes since prior impression; opt-in rewarded extra creative ideas. No ads in the active guide except a clearly labeled optional rewarded choice under creative ideas. No entry/fullscreen-on-launch ads.
-Recommended test prices: €1.99/month and €12.99/year for Pro. The library is currently small; do not charge a recurring fee without delivering genuine ongoing collections or ongoing benefits and obtaining product approval. Consider a €2.99 one-time ad-free upgrade if recurring value is insufficient. Core is free and users declining advertising keep access. Test ads initially; don't activate actual units until consent messages, verified app ownership/app-ads.txt, age policy, privacy labels and placement QA are finished. 
+Owner selected the €2.99 one-time ad-free upgrade, no subscriptions. Core is free and users declining advertising keep access. Test ads initially; don't activate actual units until consent messages, verified app ownership/app-ads.txt, age policy, privacy labels and placement QA are finished.

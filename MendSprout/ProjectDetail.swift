@@ -4,7 +4,7 @@ import UIKit
 struct ProjectDetail: View {
     @EnvironmentObject var store: ProjectStore
     @EnvironmentObject var ads: Ads
-    @EnvironmentObject var purchases: ProStore
+    @EnvironmentObject var purchases: AdFreeStore
     @Environment(\.dismiss) var dismiss
     let id: UUID
     @State private var draft: RepairProject?
@@ -66,10 +66,10 @@ struct ProjectDetail: View {
                         VStack(alignment:.leading,spacing:12) {
                             Text("Make it your own").font(.headline)
                             if let idea = project.guide.ideas.first { Text(idea).font(.subheadline) }
-                            if unlocked || purchases.isPro {
+                            if unlocked || purchases.isAdFree {
                                 ForEach(project.guide.ideas.dropFirst(),id:\.self) { Text("•  " + $0).font(.subheadline) }
                             } else if project.guide.ideas.count > 1 {
-                                if ads.ready {
+                                if ads.canDisplay {
                                     Button("Watch an optional ad for extra ideas") {
                                         ads.reward { unlocked = true }
                                     }.buttonStyle(.bordered)
@@ -97,7 +97,7 @@ struct ProjectDetail: View {
                                 Button("Finish project") {
                                     var copy = project; copy.complete = true
                                     update(copy)
-                                    if store.projects.contains(where:{ $0.id == copy.id && $0.complete }) && !purchases.isPro { ads.finished(count: store.projects.filter(\.complete).count) }
+                                    if store.projects.contains(where:{ $0.id == copy.id && $0.complete }) && !purchases.isAdFree { ads.finished(count: store.projects.filter(\.complete).count) }
                                 }.buttonStyle(PineButton()).disabled(project.checked.count != project.guide.steps.count).opacity(project.checked.count == project.guide.steps.count ? 1:0.5)
                             }
                         }

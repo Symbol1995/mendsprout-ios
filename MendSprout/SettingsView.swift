@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 
 struct SettingsView:View {
-    @EnvironmentObject var pro:ProStore
+    @EnvironmentObject var pro:AdFreeStore
     @EnvironmentObject var ads:Ads
     @EnvironmentObject var store:ProjectStore
     @AppStorage("adultContext") private var adult = false
@@ -11,31 +11,30 @@ struct SettingsView:View {
     var body:some View {
         Form {
             Section {
-                HStack { BrandMark(size: 42); VStack(alignment:.leading){Text("MendSprout Pro").font(.headline); Text(pro.isPro ? "Active" : "Optional upgrade").font(.subheadline).foregroundStyle(.secondary)} }
-                Text("Ad-free studio and extra creative ideas. All core repair checklists are free.")
-                if pro.products.isEmpty && !pro.isPro { Button("Check for available plans") {Task{await pro.refresh()}} }
-                if !pro.isPro {
-                    ForEach(pro.products,id:\.id) { product in
+                HStack { BrandMark(size: 42); VStack(alignment:.leading){Text("Remove Ads").font(.headline); Text(pro.isAdFree ? "Ad-free active" : "Optional one-time upgrade").font(.subheadline).foregroundStyle(.secondary)} }
+                Text("One purchase removes banner, interstitial and rewarded ads. Extra repair ideas remain available without watching ads. All core repair tools are free.")
+                if !pro.isAdFree {
+                    if let product = pro.product {
                         Button {
                             Task {await pro.buy(product)}
                         } label:{
                             HStack{
-                                VStack(alignment:.leading){Text(product.displayName).font(.headline); Text(product.description).font(.caption).foregroundStyle(.secondary)}
+                                VStack(alignment:.leading){Text(product.displayName).font(.headline); Text("One-time purchase • No subscription").font(.caption).foregroundStyle(.secondary)}
                                 Spacer()
-                                Text(product.displayPrice + (product.subscription?.subscriptionPeriod.unit == .year ? " / year" : " / month")).fontWeight(.semibold)
+                                Text(product.displayPrice).fontWeight(.semibold)
                             }
-                        }.disabled(pro.busy)
+                        }.disabled(pro.busy).accessibilityIdentifier("removeAdsPurchase")
+                    } else {
+                        Button("Check availability") {Task{await pro.refresh()}}.disabled(pro.busy)
                     }
-                    Text("Subscriptions renew automatically unless canceled. Manage or cancel in your Apple Account settings.").font(.caption).foregroundStyle(.secondary)
                 }
                 Button("Restore purchases"){Task{await pro.restore()}}.disabled(pro.busy)
-                Link("Manage subscriptions",destination:URL(string:"https://apps.apple.com/account/subscriptions")!)
                 Link("Terms of use",destination:URL(string:"https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                 if !pro.status.isEmpty {Text(pro.status).font(.caption).foregroundStyle(.secondary)}
             }
             Section("Privacy & advertising") {
                 Toggle("I am 18 or older",isOn:$adult).onChange(of:adult){ _, new in if !new {advertising = false} }
-                Toggle("Allow non-personalized ads",isOn:$advertising).disabled(!adult || pro.isPro || !AdConfig.enabled)
+                Toggle("Allow non-personalized ads",isOn:$advertising).disabled(!adult || pro.isAdFree || !AdConfig.enabled)
                 Text("Optional. If you don't enable ads, the repair tools still work. We don't ask for tracking permission or send your photos to ad providers. Ad providers process data to deliver and measure ads if you opt in.").font(.caption)
                 if !AdConfig.enabled {Text("Ads are disabled in this build.").font(.caption).foregroundStyle(.secondary)}
                 if adult && ads.requiresPrivacyOptions {Button("Ad privacy choices"){Task{await ads.privacyOptions()}}}

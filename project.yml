@@ -54,7 +54,10 @@ targets:
   MendSproutTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources:
+      - Tests
+      - path: Docs/MendSprout.storekit
+        buildPhase: resources
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
@@ -64,7 +67,10 @@ targets:
   MendSproutUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [UITests]
+    sources:
+      - UITests
+      - path: Docs/MendSprout.storekit
+        buildPhase: resources
     dependencies:
       - target: MendSprout
     settings:
@@ -76,5 +82,8 @@ schemes:
     build:
       targets:
         MendSprout: all
+    run:
+      config: Debug
+      storeKitConfiguration: Docs/MendSprout.storekit
     test:
       targets: [MendSproutTests, MendSproutUITests]

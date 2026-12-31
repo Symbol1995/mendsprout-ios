@@ -5,7 +5,7 @@
 - Check dark mode deliberately set to light, VoiceOver and large fonts. Check screens and labels on small iPhones.
 - Test debug with Google sample IDs, UMP messages, ad opt-in and withdrawal; test no network without blocking core.
 - Resolve consent setup and app-ads.txt ownership verification. Check account-level publisher privacy settings and verify SDK flags before approving ProductionAdsEnabled=true. Verify processed Debug and Release Info.plists expand their intended IDs and GADDelayAppMeasurementInit=true. Confirm the twenty-minute interstitial cap on device. Confirm live eligibility and non-personalized request behavior; no production requests in TestFlight or development.
-- Test StoreKit with local configuration then sandbox: purchase, revoke, cancel, expiry, restore, pending and unverified transaction paths. Enable subscriptions only when recurring value validated and localized price/period/terms display approved.
+- Test StoreKit with local configuration then sandbox: purchase, refund/revoke, cancel, restore, pending and unverified transaction paths. The selected model is non-consumable Remove Ads, Germany base €2.99, with StoreKit localized price and no recurring fee. Capture the genuine review screenshot from the local product test.
 - Review actual privacy manifest, data disclosure, age rating, advertising and EULA. Add real public developer support/privacy URLs.
 - Check name reservation, trademark, metadata, actual screenshots and App Store review readiness.
 - Use the owner's authorized signing credentials only via encrypted GitHub Secrets. Do not commit credentials.

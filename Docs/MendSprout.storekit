@@ -1,69 +1,35 @@
 {
   "identifier": "9f946f81-7b93-4b27-aee7-88fcdd1d95b0",
   "nonRenewingSubscriptions": [],
-  "products": [],
+  "products": [
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "d414857b-17b5-4588-9d98-85f0b52adff7",
+      "localizations": [
+        {
+          "description": "Remove ads permanently and see extra repair ideas without an ad.",
+          "displayName": "Remove Ads",
+          "locale": "en_US"
+        },
+        {
+          "description": "Werbung dauerhaft entfernen.",
+          "displayName": "Werbung entfernen",
+          "locale": "de_DE"
+        }
+      ],
+      "productID": "com.symbol1995.mendsprout.removeads",
+      "referenceName": "MendSprout Remove Ads",
+      "type": "NonConsumable"
+    }
+  ],
   "settings": {
-    "_storefront": "USA",
+    "_storefront": "DEU",
     "_locale": "en_US",
     "_failTransactionsEnabled": false,
     "_storeKitErrors": []
   },
-  "subscriptionGroups": [
-    {
-      "id": "mendsprout-pro-group",
-      "localizations": [
-        {
-          "displayName": "MendSprout Pro",
-          "locale": "en_US"
-        }
-      ],
-      "name": "MendSprout Pro",
-      "subscriptions": [
-        {
-          "adHocOffers": [],
-          "codeOffers": [],
-          "displayPrice": "1.99",
-          "familyShareable": false,
-          "groupNumber": 1,
-          "internalID": "c70d6256-cdb0-4d2a-88bb-f222a81ba40f",
-          "introductoryOffer": null,
-          "localizations": [
-            {
-              "description": "Ad-free studio and extra creative suggestions.",
-              "displayName": "MendSprout Pro Monthly",
-              "locale": "en_US"
-            }
-          ],
-          "productID": "com.symbol1995.mendsprout.pro.monthly",
-          "recurringSubscriptionPeriod": "P1M",
-          "referenceName": "MendSprout Pro Monthly",
-          "subscriptionGroupID": "mendsprout-pro-group",
-          "type": "RecurringSubscription"
-        },
-        {
-          "adHocOffers": [],
-          "codeOffers": [],
-          "displayPrice": "12.99",
-          "familyShareable": false,
-          "groupNumber": 1,
-          "internalID": "77f57d38-06cd-463a-aaa9-0a38021bbaa3",
-          "introductoryOffer": null,
-          "localizations": [
-            {
-              "description": "Ad-free studio and extra creative suggestions.",
-              "displayName": "MendSprout Pro Yearly",
-              "locale": "en_US"
-            }
-          ],
-          "productID": "com.symbol1995.mendsprout.pro.yearly",
-          "recurringSubscriptionPeriod": "P1Y",
-          "referenceName": "MendSprout Pro Yearly",
-          "subscriptionGroupID": "mendsprout-pro-group",
-          "type": "RecurringSubscription"
-        }
-      ]
-    }
-  ],
+  "subscriptionGroups": [],
   "version": {
     "major": 3,
     "minor": 0

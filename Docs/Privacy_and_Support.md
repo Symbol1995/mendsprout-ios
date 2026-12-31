@@ -9,10 +9,10 @@ In production, once real advertising is authorized and enabled, if an adult user
 Google privacy policy: https://policies.google.com/privacy
 Apple Privacy: https://www.apple.com/legal/privacy/
 
-Apple processes optional subscriptions through StoreKit. The app verifies the current subscription entitlement and does not receive payment details. The user can restore, manage or cancel subscriptions. Subscription terms are shown before purchase.
+Apple processes an optional one-time, non-consumable Remove Ads purchase through StoreKit. The app verifies the current purchase entitlement and does not receive payment details. The localized price is displayed before purchase, and users can restore the entitlement. No subscription or recurring payment. Paid users see no ads and extra ideas are available without watching an ad.
 
 Contact: PLACEHOLDER verified developer support email.
-Last updated: publish date. TestFlight and development builds do not request live ads. ProductionAdsEnabled remains false pending CMP approval and production authorization.
+Last updated: publish date. TestFlight and development builds do not request live ads. ProductionAdsEnabled remains false in source; an explicitly authorized release candidate workflow can enable the production gate after CMP, privacy, and consent checks.
 
 ## Support page draft
 MendSprout support
@@ -20,7 +20,7 @@ MendSprout support
 - Open My projects to check off steps and add an after photo. Finish all steps to create a completed project; both photos are required to share a before/after image.
 - Photos do not automatically identify damage. AI on compatible hardware selects a curated checklist item; the offline assistant selects the next incomplete step.
 - For delicate, valuable, protective or unfamiliar fabrics, seek a qualified repairer. Never work on a garment while wearing it. Keep tools away from children.
-- Settings contains advertising control, privacy choices where applicable, Restore Purchases, Manage subscriptions, and Delete all projects.
+- Settings contains advertising control, privacy choices where applicable, Restore Purchases, and Delete all projects.
 - Contact: PLACEHOLDER verified owner public support email.
 
 Before submission: update policy to reflect live build, confirm ad SDK actual disclosure including data linked to identity and tracking status, publish policy/support URLs, review Apple guidelines, configure UMP consent messages and ad review. The local manifest does not substitute for Google's SDK manifest or App Store privacy answers.

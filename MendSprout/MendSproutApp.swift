@@ -4,7 +4,7 @@ import StoreKit
 
 @main struct MendSproutApp: App {
     @StateObject private var store = ProjectStore()
-    @StateObject private var purchases = ProStore()
+    @StateObject private var purchases = AdFreeStore()
     @StateObject private var ads = Ads()
     var body: some Scene {
         WindowGroup {
@@ -17,10 +17,11 @@ import StoreKit
 
 struct RootView: View {
     @EnvironmentObject var store: ProjectStore
-    @EnvironmentObject var purchases: ProStore
+    @EnvironmentObject var purchases: AdFreeStore
     @EnvironmentObject var ads: Ads
     @AppStorage("adultContext") private var adult = false
     @AppStorage("allowAdvertising") private var advertise = false
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab = 0
     @State private var newRepair = false
     @State private var selectedProblem: Problem = .hole
@@ -94,8 +95,8 @@ struct RootView: View {
                                 }.paperCard()
                             }.buttonStyle(.plain)
                         }
-                        if ads.ready && !purchases.isPro {
-                            VStack(spacing: 5) { Text("Advertisement").font(.caption2).foregroundStyle(.secondary); AdBanner().frame(width: 320,height: 50) }.padding(.vertical, 16)
+                        if ads.canDisplay && !purchases.isAdFree {
+                            VStack(spacing: 5) { Text("Advertisement").font(.caption2).foregroundStyle(.secondary); AdBanner(ads:ads).frame(width: 320,height: 50) }.padding(.vertical, 16)
                         }
                     }.padding(20)
                 }.background(Color.paper).navigationTitle("My projects").toolbar { ToolbarItem(placement: .primaryAction) { Button { newRepair = true } label: { Image(systemName: "plus") }.accessibilityLabel("New repair") } }
@@ -110,8 +111,11 @@ struct RootView: View {
             }
         }
         .alert("Couldn't save changes",isPresented: $store.saveError) { Button("OK",role: .cancel) {} } message: { Text("Check your available storage. Existing files were not replaced if the save failed.") }
-        .task(id: "\(adult)-\(advertise)-\(purchases.isPro)-\(purchases.checkedEntitlement)") {
-            if adult && advertise && purchases.checkedEntitlement && !purchases.isPro { await ads.configure() } else { ads.stop() }
+        .onChange(of:scenePhase) { _, phase in
+            if phase == .active { Task { await purchases.check() } }
+        }
+        .task(id: "\(adult)-\(advertise)-\(purchases.isAdFree)-\(purchases.checkedEntitlement)-\(purchases.busy)") {
+            if adult && advertise && purchases.checkedEntitlement && !purchases.isAdFree && !purchases.busy { await ads.configure(purchases:purchases) } else { ads.stop() }
         }
     }
 }
