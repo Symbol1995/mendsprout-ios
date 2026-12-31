@@ -156,14 +156,31 @@ jobs:
           p.write_text(s)
           PY
           xcodegen generate
+          # XcodeGen defaults CFBundleVersion to a literal "1"; the xcodebuild
+          # CURRENT_PROJECT_VERSION override does not replace a literal in a generated plist.
+          # Stamp the validated requested build number BEFORE archiving/signing.
+          python3 - <<'PYBUILD'
+          import os, plistlib, re
+          from pathlib import Path
+          p = Path("MendSprout/Info.plist")
+          info = plistlib.loads(p.read_bytes())
+          build = os.environ["BUILD_NUMBER"]
+          assert re.fullmatch(r"[1-9][0-9]{0,3}", build), "Invalid requested build number"
+          old_version = info.get("CFBundleVersion")
+          assert old_version in ("1", "$(CURRENT_PROJECT_VERSION)", build), "Unexpected generated plist version"
+          print(f"Generated plist build number {old_version!r}; stamping requested build {build}")
+          info["CFBundleVersion"] = build
+          p.write_bytes(plistlib.dumps(info))
+          assert plistlib.loads(p.read_bytes())["CFBundleVersion"] == build, "Build number stamp failed"
+          PYBUILD
           xcodebuild -project MendSprout.xcodeproj -scheme MendSprout -configuration Release -destination 'generic/platform=iOS' -clonedSourcePackagesDirPath "$RUNNER_TEMP/MendSproutPackages" -disableAutomaticPackageResolution -archivePath "$RUNNER_TEMP/MendSprout.xcarchive" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive
           APP="$RUNNER_TEMP/MendSprout.xcarchive/Products/Applications/MendSprout.app"
-          test -d "$APP"
-          codesign --verify --deep --strict "$APP"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = com.symbol1995.mendsprout
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "$BUILD_NUMBER"
-          # Fail closed if archive has unexpected device family, advertising, or profile.
-          security cms -D -i "$APP/embedded.mobileprovision" > "$RUNNER_TEMP/mendsprout-signing/archive-profile.plist"
+          test -d "$APP" || { echo "::error::Signed app missing from archive"; exit 1; }
+          echo "Archived app found; verifying code signature."
+          codesign --verify --deep --strict "$APP" || { echo "::error::Archive code signature verification failed"; exit 1; }
+          echo "Archive code signature verified."
+          # Fail closed if archive has unexpected version, identity, device family, advertising, or profile.
+          security cms -D -i "$APP/embedded.mobileprovision" > "$RUNNER_TEMP/mendsprout-signing/archive-profile.plist" || { echo "::error::Could not decode embedded provisioning profile"; exit 1; }
           python3 - <<'PYVERIFY'
           import os, plistlib
           from pathlib import Path
@@ -171,17 +188,23 @@ jobs:
           app = root/"MendSprout.xcarchive"/"Products"/"Applications"/"MendSprout.app"
           info = plistlib.loads((app/"Info.plist").read_bytes())
           profile = plistlib.loads((root/"mendsprout-signing"/"archive-profile.plist").read_bytes())
+          assert info.get("CFBundleIdentifier") == "com.symbol1995.mendsprout", "Wrong archive bundle identifier"
+          assert info.get("CFBundleShortVersionString") == "1.0", "Wrong archive marketing version"
+          actual_build = info.get("CFBundleVersion")
+          assert actual_build == os.environ["BUILD_NUMBER"], f"Archive build number mismatch: expected {os.environ['BUILD_NUMBER']}, observed {actual_build!r}"
+          print(f"Verified bundle ID, version 1.0 and build {actual_build}.")
           assert info["UIDeviceFamily"] == [1], "Archive must target iPhone only"
           assert info["ProductionAdsEnabled"] == (os.environ["ENABLE_PRODUCTION_ADS"] == "true"), "Unexpected production ad flag"
-          assert info["GADApplicationIdentifier"] == "ca-app-pub-7744346422044001~5704446602"
-          assert info["GADBannerID"] == "ca-app-pub-7744346422044001/8375732629"
-          assert info["GADInterstitialID"] == "ca-app-pub-7744346422044001/6860159332"
-          assert info["GADRewardedID"] == "ca-app-pub-7744346422044001/9779422989"
+          assert info["GADApplicationIdentifier"] == "ca-app-pub-7744346422044001~5704446602", "Wrong advertising application ID"
+          assert info["GADBannerID"] == "ca-app-pub-7744346422044001/8375732629", "Wrong banner ad ID"
+          assert info["GADInterstitialID"] == "ca-app-pub-7744346422044001/6860159332", "Wrong interstitial ad ID"
+          assert info["GADRewardedID"] == "ca-app-pub-7744346422044001/9779422989", "Wrong rewarded ad ID"
           assert not list(app.rglob("*.storekit")), "Local StoreKit configuration must not ship"
           assert info["GADDelayAppMeasurementInit"] is True, "Advertising measurement init must be delayed"
           assert "NSUserTrackingUsageDescription" not in info, "Unexpected ATT request key"
           assert profile["UUID"] == os.environ["PROFILE_UUID"], "Wrong provisioning profile in archive"
           assert profile["Entitlements"]["application-identifier"] == os.environ["IOS_TEAM_ID"]+".com.symbol1995.mendsprout", "Wrong archive bundle profile"
+          print("Archive advertising, device family, no test configuration, ATT and provisioning checks passed.")
           PYVERIFY
       - name: Upload App Store-eligible candidate only
         shell: bash
