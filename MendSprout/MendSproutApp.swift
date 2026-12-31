@@ -30,7 +30,7 @@ struct RootView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         HStack(alignment: .center) {
-                            Image(systemName: "leaf.fill").font(.title2).foregroundStyle(Color.fern)
+                            BrandMark(size: 32)
                             Text("mendsprout").font(.system(.title2, design: .serif).weight(.bold)).foregroundStyle(Color.pine)
                             Spacer()
                             Text("MAKE IT LAST").font(.caption2.weight(.semibold)).tracking(1).foregroundStyle(Color.pine.opacity(0.7))
@@ -42,10 +42,11 @@ struct RootView: View {
                                     Text("Make something good out of clothes you already own.").foregroundStyle(.white.opacity(0.8)).font(.subheadline)
                                 }
                                 Spacer(minLength: 0)
-                                ZStack {
-                                    RoundedRectangle(cornerRadius: 19).fill(Color.fern).rotationEffect(.degrees(-12)).frame(width: 84,height: 100)
-                                    Image(systemName: "leaf.fill").foregroundStyle(Color.paper).font(.system(size: 45)).rotationEffect(.degrees(18))
-                                }.accessibilityHidden(true)
+                                BrandMark(size: 92)
+                                    .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Color.paper.opacity(0.65), lineWidth: 1.5))
+                                    .rotationEffect(.degrees(-8))
+                                    .shadow(color: .black.opacity(0.18), radius: 5, x: 2, y: 3)
+                                    .accessibilityHidden(true)
                             }
                             Button { selectedProblem = .hole; newRepair = true } label: { Label("Start a repair", systemImage: "plus.circle.fill").font(.headline).frame(maxWidth: .infinity).padding(14).foregroundStyle(Color.pine).background(Color.paper, in: RoundedRectangle(cornerRadius: 14)) }
                         }.padding(22).background(Color.pine, in: RoundedRectangle(cornerRadius: 26))
@@ -70,7 +71,7 @@ struct RootView: View {
                         }.paperCard()
                     }.padding(20)
                 }.background(Color.paper).navigationBarHidden(true)
-            }.tabItem { Label("Studio", systemImage: "leaf") }.tag(0)
+            }.tabItem { Label("Studio", systemImage: "tshirt") }.tag(0)
             NavigationStack {
                 ScrollView {
                     VStack(spacing: 16) {

@@ -127,7 +127,10 @@ struct ShareCard: View {
     let project: RepairProject
     var body: some View {
         VStack(alignment:.leading,spacing:22){
-            Text("mendsprout").font(.system(size:24,weight:.bold,design:.serif))
+            HStack(spacing: 9) {
+                BrandMark(size: 32)
+                Text("mendsprout").font(.system(size:24,weight:.bold,design:.serif))
+            }
             Text("Mended, not replaced.").font(.system(size:45,weight:.semibold,design:.serif))
             HStack(spacing:12){ panel(project.before,"BEFORE"); panel(project.after,"AFTER") }
             Text(project.title).font(.system(size:22,weight:.semibold)).lineLimit(2)

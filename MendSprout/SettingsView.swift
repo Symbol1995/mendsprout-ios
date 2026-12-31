@@ -11,7 +11,7 @@ struct SettingsView:View {
     var body:some View {
         Form {
             Section {
-                HStack { Image(systemName:"leaf.circle.fill").font(.largeTitle).foregroundStyle(Color.fern); VStack(alignment:.leading){Text("MendSprout Pro").font(.headline); Text(pro.isPro ? "Active" : "Optional upgrade").font(.subheadline).foregroundStyle(.secondary)} }
+                HStack { BrandMark(size: 42); VStack(alignment:.leading){Text("MendSprout Pro").font(.headline); Text(pro.isPro ? "Active" : "Optional upgrade").font(.subheadline).foregroundStyle(.secondary)} }
                 Text("Ad-free studio and extra creative ideas. All core repair checklists are free.")
                 if pro.products.isEmpty && !pro.isPro { Button("Check for available plans") {Task{await pro.refresh()}} }
                 if !pro.isPro {

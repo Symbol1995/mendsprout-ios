@@ -30,3 +30,18 @@ func compressedImage(_ image: UIImage) -> Data? {
         image.draw(in: CGRect(origin: .zero, size: resized))
     }.jpegData(compressionQuality: 0.78)
 }
+
+/// Shared visual identity for the studio, settings and exported project summaries.
+/// The decorative mark is hidden from VoiceOver because adjacent text names the app.
+struct BrandMark: View {
+    let size: CGFloat
+    var body: some View {
+        Image("BrandMark")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.235, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
