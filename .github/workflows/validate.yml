@@ -24,6 +24,14 @@ jobs:
           set -o pipefail
           DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for r,ds in reversed(list(json.load(sys.stdin)["devices"].items())) if "iOS" in r for d in ds if "iPhone" in d["name"]))')"
           xcodebuild -scheme MendSprout -configuration Debug -destination "id=$DEVICE" -derivedDataPath DerivedData -resultBundlePath MendSproutTests.xcresult CODE_SIGNING_ALLOWED=NO test | tee build.log
+      - name: Export genuine UI test attachments
+        if: always()
+        run: |
+          if [ -d MendSproutTests.xcresult ]; then
+            mkdir -p SimulatorScreenshots
+            xcrun xcresulttool export attachments --path MendSproutTests.xcresult --output-path SimulatorScreenshots
+            find SimulatorScreenshots -maxdepth 1 -type f -print
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -31,3 +39,4 @@ jobs:
           path: |
             build.log
             MendSproutTests.xcresult
+            SimulatorScreenshots

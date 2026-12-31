@@ -38,13 +38,15 @@ struct SettingsView:View {
                 Toggle("Allow non-personalized ads",isOn:$advertising).disabled(!adult || pro.isPro || !AdConfig.enabled)
                 Text("Optional. If you don't enable ads, the repair tools still work. We don't ask for tracking permission or send your photos to ad providers. Ad providers process data to deliver and measure ads if you opt in.").font(.caption)
                 if !AdConfig.enabled {Text("Ads are disabled in this build.").font(.caption).foregroundStyle(.secondary)}
-                if ads.requiresPrivacyOptions {Button("Ad privacy choices"){Task{await ads.privacyOptions()}}}
+                if adult && ads.requiresPrivacyOptions {Button("Ad privacy choices"){Task{await ads.privacyOptions()}}}
                 if !ads.message.isEmpty {Text(ads.message).font(.caption)}
                 NavigationLink("How your privacy works"){ScrollView{VStack(alignment:.leading,spacing:18){Text("Your sewing journal stays private.").font(.title2.bold());Text("MendSprout stores your photos, notes and progress locally on your device. They are excluded from app backups where possible. No login is required. When you tap Share, you choose where the image goes.");Text("On supported devices the optional AI selects a curated checklist step on-device. It does not interpret your photos. You can turn ads off at any time. StoreKit purchases use Apple's payment system. If ads are enabled, Google processes ad-related data according to its privacy policy.");Link("Google privacy policy",destination:URL(string:"https://policies.google.com/privacy")!);Link("Apple privacy policy",destination:URL(string:"https://www.apple.com/legal/privacy/")!)}.padding()}.navigationTitle("Privacy")}
+                Link("MendSprout privacy policy",destination:URL(string:"https://symbol1995.github.io/mendsprout/privacy/")!)
                 Button("Delete all projects and photos",role:.destructive){confirm = true}
             }
             Section("About") {
                 Text("MendSprout • Version 1.0")
+                Link("Support and help",destination:URL(string:"https://symbol1995.github.io/mendsprout/support/")!)
                 Text("Guide intended for everyday garments. Check the care label and seek professional help for delicate, valuable or safety-critical items.").font(.caption)
             }
         }.navigationTitle("Settings").confirmationDialog("Permanently delete all projects?",isPresented:$confirm,titleVisibility:.visible){Button("Delete all",role:.destructive){store.clear()}}

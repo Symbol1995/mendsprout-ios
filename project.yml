@@ -24,6 +24,17 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CURRENT_PROJECT_VERSION: 1
         MARKETING_VERSION: 1.0
+      configs:
+        Debug:
+          MEND_AD_APP_ID: "ca-app-pub-3940256099942544~1458002511"
+          MEND_AD_BANNER_ID: "ca-app-pub-3940256099942544/2435281174"
+          MEND_AD_INTERSTITIAL_ID: "ca-app-pub-3940256099942544/4411468910"
+          MEND_AD_REWARDED_ID: "ca-app-pub-3940256099942544/1712485313"
+        Release:
+          MEND_AD_APP_ID: "ca-app-pub-7744346422044001~5704446602"
+          MEND_AD_BANNER_ID: "ca-app-pub-7744346422044001/8375732629"
+          MEND_AD_INTERSTITIAL_ID: "ca-app-pub-7744346422044001/6860159332"
+          MEND_AD_REWARDED_ID: "ca-app-pub-7744346422044001/9779422989"
     info:
       path: MendSprout/Info.plist
       properties:
@@ -31,10 +42,11 @@ targets:
         UILaunchScreen: {}
         NSCameraUsageDescription: Photograph your clothing repair for your private project journal.
         ITSAppUsesNonExemptEncryption: false
-        GADApplicationIdentifier: ca-app-pub-3940256099942544~1458002511
-        GADBannerID: ca-app-pub-3940256099942544/2435281174
-        GADInterstitialID: ca-app-pub-3940256099942544/4411468910
-        GADRewardedID: ca-app-pub-3940256099942544/1712485313
+        GADApplicationIdentifier: "$(MEND_AD_APP_ID)"
+        GADBannerID: "$(MEND_AD_BANNER_ID)"
+        GADInterstitialID: "$(MEND_AD_INTERSTITIAL_ID)"
+        GADRewardedID: "$(MEND_AD_REWARDED_ID)"
+        GADDelayAppMeasurementInit: true
         ProductionAdsEnabled: false
     dependencies:
       - package: GoogleMobileAds

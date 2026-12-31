@@ -19,11 +19,21 @@ final class RepairTests:XCTestCase {
         XCTAssertTrue(RepairCatalog.guide(.hole,fabric:.knit).referral)
         XCTAssertFalse(RepairCatalog.guide(.hole,fabric:.woven).referral)
     }
-    func testNoInterstitialBeforeEveryThirdAndTenMinutes() {
-        XCTAssertFalse(AdPolicy.allowInterstitial(completedCount:0,elapsed:1000))
-        XCTAssertFalse(AdPolicy.allowInterstitial(completedCount:3,elapsed:599))
-        XCTAssertFalse(AdPolicy.allowInterstitial(completedCount:4,elapsed:1000))
-        XCTAssertTrue(AdPolicy.allowInterstitial(completedCount:3,elapsed:600))
+    func testNoInterstitialBeforeEveryThirdAndTwentyMinutes() {
+        XCTAssertFalse(AdPolicy.allowInterstitial(completedCount:0,elapsed:1200))
+        XCTAssertFalse(AdPolicy.allowInterstitial(completedCount:3,elapsed:1199))
+        XCTAssertFalse(AdPolicy.allowInterstitial(completedCount:4,elapsed:1200))
+        XCTAssertTrue(AdPolicy.allowInterstitial(completedCount:3,elapsed:1200))
+    }
+    func testProcessedDebugPlistContainsOnlySampleAdIDs() {
+        #if DEBUG
+        for (key, value) in AdConfig.samples {
+            XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey:key) as? String,value)
+            XCTAssertEqual(AdConfig.id(key),value)
+        }
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey:"GADDelayAppMeasurementInit") as? Bool,true)
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey:"ProductionAdsEnabled") as? Bool,false)
+        #endif
     }
     func testAdIDValidation() {
         XCTAssertTrue(AdConfig.valid("ca-app-pub-3940256099942544/2435281174",separator:"/"))

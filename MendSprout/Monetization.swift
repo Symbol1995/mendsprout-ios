@@ -101,14 +101,22 @@ enum AdConfig {
     @Published var message = ""
     private var epoch = UUID()
     private var initialized = false
+    private var configuring = false
+    private var allowed = false
     private var interstitial: InterstitialAd?
     private var rewarded: RewardedAd?
     private var playing = false
     private var lastInterstitial = UserDefaults.standard.object(forKey:"lastMendInterstitial") as? Date ?? Date()
-    private var shownForCount = 0
+    private var shownForCount = UserDefaults.standard.integer(forKey:"lastMendInterstitialCompletionCount")
     private var loadedAt = Date.distantPast
     func configure() async {
-        guard AdConfig.enabled, !ready else {return}
+        guard AdConfig.enabled,
+              UserDefaults.standard.bool(forKey:"adultContext"),
+              UserDefaults.standard.bool(forKey:"allowAdvertising"),
+              !ready, !configuring else {return}
+        allowed = true
+        configuring = true
+        defer { configuring = false }
         let myEpoch = UUID(); epoch = myEpoch
         #if !DEBUG
         // Never request production ads from TestFlight, development or unverified receipt builds.
@@ -116,30 +124,36 @@ enum AdConfig {
               case .verified(let verified) = transaction,
               verified.environment == .production else { return }
         #endif
+        guard allowed, epoch == myEpoch, !Task.isCancelled else {return}
         let parameters = RequestParameters()
         let error = await withCheckedContinuation { (continuation: CheckedContinuation<Error?,Never>) in
             ConsentInformation.shared.requestConsentInfoUpdate(with:parameters) { error in continuation.resume(returning:error) }
         }
-        guard error == nil, epoch == myEpoch, !Task.isCancelled else {return}
+        guard error == nil, allowed, epoch == myEpoch, !Task.isCancelled else {return}
+        requiresPrivacyOptions = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
         do { try await ConsentForm.loadAndPresentIfRequired(from:nil) }
         catch { message = "Ads unavailable. Enjoy your repair."; return }
-        guard epoch == myEpoch,!Task.isCancelled,ConsentInformation.shared.canRequestAds else {return}
+        guard allowed, epoch == myEpoch,!Task.isCancelled else {return}
         requiresPrivacyOptions = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        guard ConsentInformation.shared.canRequestAds else {return}
         if !initialized {
             MobileAds.shared.requestConfiguration.setPublisherFirstPartyIDEnabled(false)
             MobileAds.shared.requestConfiguration.maxAdContentRating = .general
+            MobileAds.shared.requestConfiguration.publisherPrivacyPersonalizationState = .disabled
+            MobileAds.shared.requestConfiguration.coarseLocationCollectionEnabled = false
             await withCheckedContinuation { (continuation:CheckedContinuation<Void,Never>) in
                 MobileAds.shared.start { _ in continuation.resume() }
             }
             initialized = true
         }
-        guard epoch == myEpoch,!Task.isCancelled else {return}
+        guard allowed, epoch == myEpoch,!Task.isCancelled,ConsentInformation.shared.canRequestAds else {return}
         ready = true
         await preload()
     }
-    func stop() { epoch = UUID(); ready = false; interstitial = nil; rewarded = nil; rewardAvailable = false }
+    func stop() { allowed = false; pauseAds() }
+    private func pauseAds() { epoch = UUID(); ready = false; interstitial = nil; rewarded = nil; rewardAvailable = false }
     private func preload() async {
-        guard ready,ConsentInformation.shared.canRequestAds else {return}
+        guard allowed,ready,ConsentInformation.shared.canRequestAds else {return}
         let myEpoch = epoch
         let newInterstitial = try? await InterstitialAd.load(with:AdConfig.id("GADInterstitialID"),request:AdConfig.request())
         guard ready,epoch == myEpoch else {return}
@@ -153,17 +167,23 @@ enum AdConfig {
         loadedAt = Date()
     }
     func privacyOptions() async {
-        guard requiresPrivacyOptions else {return}
-        stop()
+        guard requiresPrivacyOptions, !configuring, !playing,
+              UserDefaults.standard.bool(forKey:"adultContext") else {return}
+        pauseAds()
+        let myEpoch = epoch
         do {
             try await ConsentForm.presentPrivacyOptionsForm(from:nil)
+            // Do not re-enable requests if advertising, age, or Pro status changed.
+            guard allowed, epoch == myEpoch,
+                  UserDefaults.standard.bool(forKey:"adultContext"),
+                  UserDefaults.standard.bool(forKey:"allowAdvertising") else {return}
             await configure()
         } catch { message = "Privacy options could not be opened. Ads are off." }
     }
     func finished(count:Int) {
         guard ready,!playing,ConsentInformation.shared.canRequestAds, count > shownForCount, AdPolicy.allowInterstitial(completedCount:count,elapsed:Date().timeIntervalSince(lastInterstitial)) else {return}
         guard Date().timeIntervalSince(loadedAt)<3500,let ad = interstitial else {Task{await preload()};return}
-        shownForCount = count; lastInterstitial = Date(); UserDefaults.standard.set(lastInterstitial,forKey:"lastMendInterstitial"); playing = true; interstitial = nil
+        shownForCount = count; UserDefaults.standard.set(count,forKey:"lastMendInterstitialCompletionCount"); lastInterstitial = Date(); UserDefaults.standard.set(lastInterstitial,forKey:"lastMendInterstitial"); playing = true; interstitial = nil
         ad.present(from:nil)
     }
     func reward(grant:@escaping ()->Void) {

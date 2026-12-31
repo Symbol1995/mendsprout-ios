@@ -63,6 +63,6 @@ struct RepairProject: Identifiable, Codable, Equatable {
 
 struct AdPolicy {
     static func allowInterstitial(completedCount: Int, elapsed: TimeInterval) -> Bool {
-        completedCount > 0 && completedCount.isMultiple(of: 3) && elapsed >= 600
+        completedCount > 0 && completedCount.isMultiple(of: 3) && elapsed >= 1200
     }
 }
