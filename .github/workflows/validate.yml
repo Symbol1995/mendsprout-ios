@@ -22,8 +22,32 @@ jobs:
       - name: Run unit tests against installed iOS simulator
         run: |
           set -o pipefail
-          DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for r,ds in reversed(list(json.load(sys.stdin)["devices"].items())) if "iOS" in r for d in ds if "iPhone" in d["name"]))')"
-          xcodebuild -scheme MendSprout -configuration Debug -destination "id=$DEVICE" -derivedDataPath DerivedData -resultBundlePath MendSproutTests.xcresult CODE_SIGNING_ALLOWED=NO test | tee build.log
+          xcrun simctl list devices available -j > available-devices.json
+          python3 - <<'PYDEV' > selected-device.txt
+          import json, re
+          runtimes = json.load(open("available-devices.json"))["devices"]
+          ordered = sorted(((r, ds) for r, ds in runtimes.items() if "iOS-" in r),
+                           key=lambda pair: tuple(map(int, re.findall(r"\d+", pair[0].split("iOS-")[-1]))), reverse=True)
+          phones = [d for _, ds in ordered for d in ds if d.get("isAvailable", True) and "iPhone" in d["name"]]
+          if not phones:
+              raise SystemExit("No iPhone simulator available.")
+          # Apple currently lists these large-display resolutions for App Store Screenshots.
+          # Prefer a matching native-resolution iPhone instead of resizing a smaller phone image.
+          names = ["iPhone 17 Pro Max", "iPhone 16 Pro Max", "iPhone Air",
+                   "iPhone 16 Plus", "iPhone 15 Pro Max", "iPhone 15 Plus",
+                   "iPhone 14 Pro Max", "iPhone 14 Plus", "iPhone 13 Pro Max",
+                   "iPhone 12 Pro Max"]
+          choice = next((d for name in names for d in phones if d["name"] == name), phones[0])
+          print(choice["udid"])
+          print(choice["name"])
+          print("Preferred large display:", choice["name"] in names)
+          PYDEV
+          cat selected-device.txt
+          DEVICE="$(head -n1 selected-device.txt)"
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl status_bar "$DEVICE" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100 || echo "Status bar override unavailable; continuing with native simulator status."
+          xcodebuild -scheme MendSprout -configuration Debug -destination "id=$DEVICE" -parallel-testing-enabled NO -derivedDataPath DerivedData -resultBundlePath MendSproutTests.xcresult CODE_SIGNING_ALLOWED=NO test | tee build.log
       - name: Export genuine UI test attachments
         if: always()
         run: |
@@ -31,6 +55,7 @@ jobs:
             mkdir -p SimulatorScreenshots
             xcrun xcresulttool export attachments --path MendSproutTests.xcresult --output-path SimulatorScreenshots
             find SimulatorScreenshots -maxdepth 1 -type f -print
+            find SimulatorScreenshots -type f -iname '*.png' -exec sips -g pixelWidth -g pixelHeight {} \; | tee SimulatorScreenshots/dimensions.txt
           fi
       - uses: actions/upload-artifact@v4
         if: always()
@@ -38,5 +63,6 @@ jobs:
           name: mend-sprout-validation-log
           path: |
             build.log
+            selected-device.txt
             MendSproutTests.xcresult
             SimulatorScreenshots

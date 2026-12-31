@@ -39,7 +39,7 @@ Only include Pro/ads marketing once paid products and ad settings are ready; do 
 | Locale | App name / Title | Subtitle | Candidate keywords |
 |---|---|---|---|
 | en-US | MendSprout: Clothing Repair | Fix, upcycle & mend clothes | sewing,denim,patch,stitch,hem,button,thrift,visible mending,diy,fabric,seam |
-| de-DE | MendSprout: Kleidung reparieren | Flicken, nähen & upcyceln | nähen,flicken,loch,jeans,knopf,saum,naht,handarbeit,stoff,upcycling |
+| de-DE | MendSprout: Kleidung flicken | Flicken, nähen & upcyceln | nähen,flicken,loch,jeans,knopf,saum,naht,handarbeit,stoff,upcycling |
 | fr-FR | MendSprout: réparer vêtements | Couture, raccommodage & DIY | couture,repriser,ourlet,bouton,jean,trou,tissu,retouche,recyclage |
 | es-ES | MendSprout: arreglar ropa | Coser, reparar y reutilizar | coser,vaqueros,remiendo,botón,dobladillo,tela,retales,reciclaje |
 | ar-SA | MendSprout: إصلاح الملابس | خياطة وترميم وإعادة تدوير | خياطة,ترميم,ملابس,قماش,زر,رقعة,تطريز,إعادة استخدام |
@@ -52,7 +52,7 @@ Verify exact field character limits and localization availability in ASC. UI/gui
 3. Repair guide: “Follow simple, safe steps.”
 4. Project journal: “Every small win, in one place.”
 5. Completed transformation: “Share your before & after.”
-Use actual simulator renders, sample owned/created photos, no fake AI outputs, no competitor imagery.
+Use actual simulator renders, sample owned/created photos, no fake AI outputs, no competitor imagery. iPhone-only app (TARGETED_DEVICE_FAMILY=1). Prefer the native 1320x2868 iPhone 17/16 Pro Max capture. Apple also accepts specific 1290x2796, 1260x2736 and legacy large-phone dimensions. Confirm actual PNG dimensions against the current ASC slot requirements before upload: https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications/ .
 
 ## Organic growth
 - Position toward specific search intent: clothes repair, how to fix a hole in jeans, sew a button, visible mending, DIY upcycle. Avoid generic “AI fashion” paid competition.

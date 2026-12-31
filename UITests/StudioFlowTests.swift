@@ -18,6 +18,10 @@ final class StudioFlowTests:XCTestCase {
         project.tap()
         XCTAssertTrue(app.staticTexts["Patch a small woven fabric hole"].waitForExistence(timeout:5))
         capture("04-guide",app)
+        // Capture the actual lower checklist, not a reconstruction of the guide.
+        app.swipeUp()
+        if !app.staticTexts["Step by step"].isHittable { app.swipeUp() }
+        capture("05-checklist",app)
     }
     private func capture(_ name:String,_ app:XCUIApplication) {
         let shot = XCTAttachment(screenshot:app.screenshot())
